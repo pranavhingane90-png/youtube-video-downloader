@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -111,7 +111,6 @@
             color: white;
             font-size: 14px;
             outline: none;
-            transition: .2s;
         }
 
         .url-box:focus {
@@ -139,9 +138,9 @@
             border-radius: 12px;
             padding: 17px;
             cursor: pointer;
-            transition: .2s;
             text-align: left;
             color: white;
+            transition: .2s;
         }
 
         .format-option:hover {
@@ -308,7 +307,9 @@
 
     <main class="main-card">
 
-        <label class="label" for="mediaUrl">Paste your authorized media URL</label>
+        <label class="label" for="mediaUrl">
+            Paste your authorized media URL
+        </label>
 
         <input
             type="url"
@@ -324,8 +325,7 @@
 
             <button type="button"
                 class="format-option active"
-                data-format="mp3"
-                onclick="selectFormat('mp3', this)">
+                data-format="mp3">
 
                 <div class="icon">🎵</div>
                 <strong>MP3 Audio</strong>
@@ -334,8 +334,7 @@
 
             <button type="button"
                 class="format-option"
-                data-format="mp4"
-                onclick="selectFormat('mp4', this)">
+                data-format="mp4">
 
                 <div class="icon">🎬</div>
                 <strong>MP4 Video</strong>
@@ -344,7 +343,7 @@
 
         </div>
 
-        <button class="download-btn" id="downloadBtn" onclick="startDownload()">
+        <button class="download-btn" id="downloadBtn">
             ↓ Convert & Download
         </button>
 
@@ -357,27 +356,27 @@
         <div class="feature">
             <div class="feature-icon">⚡</div>
             <h3>Easy Conversion</h3>
-            <p>Simple process to convert supported media into your selected format.</p>
+            <p>Simple process for supported media files.</p>
         </div>
 
         <div class="feature">
             <div class="feature-icon">🎧</div>
             <h3>MP3 Audio</h3>
-            <p>Extract audio from media you own or are authorized to convert.</p>
+            <p>Download authorized audio files.</p>
         </div>
 
         <div class="feature">
             <div class="feature-icon">🎥</div>
             <h3>MP4 Video</h3>
-            <p>Download supported video files in MP4 format.</p>
+            <p>Download authorized video files.</p>
         </div>
 
     </section>
 
     <div class="notice">
-        <strong>Important:</strong> Only submit direct media URLs that you own
-        or have permission to download and convert. This service does not
-        extract or bypass download restrictions on YouTube or other platforms.
+        Only submit direct media URLs that you own or have permission
+        to download. This website does not bypass YouTube or other
+        platforms' download restrictions.
     </div>
 
     <footer>
@@ -385,32 +384,53 @@
     </footer>
 
     <script>
-        // Replace this with your deployed Render backend URL.
-        const API_BASE = "https://YOUR-RENDER-BACKEND.onrender.com";
+
+        // YOUR RENDER BACKEND IS CONNECTED
+        const API_BASE =
+            "https://youtube-video-downloader-1-nk5d.onrender.com";
 
         let selectedFormat = "mp3";
 
-        function selectFormat(format, element) {
+        const formatButtons =
+            document.querySelectorAll(".format-option");
+
+        const downloadBtn =
+            document.getElementById("downloadBtn");
+
+        const statusBox =
+            document.getElementById("statusBox");
+
+        const mediaUrl =
+            document.getElementById("mediaUrl");
+
+        function selectFormat(format) {
             selectedFormat = format;
 
-            document.querySelectorAll(".format-option").forEach(option => {
-                option.classList.remove("active");
+            formatButtons.forEach(button => {
+                button.classList.toggle(
+                    "active",
+                    button.dataset.format === format
+                );
             });
-
-            element.classList.add("active");
         }
 
-        function showStatus(message, isError = false) {
-            const box = document.getElementById("statusBox");
+        formatButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                selectFormat(button.dataset.format);
+            });
+        });
 
-            box.style.display = "block";
-            box.style.borderColor = isError ? "#ef4444" : "#8b5cf6";
-            box.innerHTML = message;
+        function showStatus(message, isError = false) {
+            statusBox.style.display = "block";
+            statusBox.style.borderColor =
+                isError ? "#ef4444" : "#8b5cf6";
+
+            statusBox.textContent = message;
         }
 
         async function startDownload() {
-            const url = document.getElementById("mediaUrl").value.trim();
-            const button = document.getElementById("downloadBtn");
+
+            const url = mediaUrl.value.trim();
 
             if (!url) {
                 showStatus("Please paste a media URL first.", true);
@@ -421,73 +441,92 @@
                 const parsedUrl = new URL(url);
 
                 if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-                    throw new Error("Invalid URL protocol.");
+                    throw new Error("Invalid URL.");
                 }
+
             } catch {
-                showStatus("Please enter a valid HTTP or HTTPS media URL.", true);
+                showStatus("Please enter a valid media URL.", true);
                 return;
             }
 
-            if (API_BASE.includes("YOUR-RENDER-BACKEND")) {
-                showStatus(
-                    "Backend is not connected yet. Update the API_BASE URL with your deployed Render backend.",
-                    true
-                );
-                return;
-            }
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = "⏳ Processing...";
 
-            button.disabled = true;
-            button.textContent = "⏳ Processing...";
-            showStatus("Your media is being processed. Please wait...");
+            showStatus("Checking your authorized media source...");
 
             try {
-                const response = await fetch(`${API_BASE}/api/convert`, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        url: url,
-                        format: selectedFormat
-                    })
-                });
+
+                const response = await fetch(
+                    `${API_BASE}/api/convert`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            url: url,
+                            format: selectedFormat
+                        })
+                    }
+                );
 
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.error || "Conversion failed.");
+                    throw new Error(
+                        data.error || "Request failed."
+                    );
                 }
 
                 if (!data.download_url) {
-                    throw new Error("Backend did not return a download link.");
+                    throw new Error("Download link not received.");
                 }
 
-                const downloadUrl = new URL(data.download_url, API_BASE);
+                const downloadUrl = new URL(
+                    data.download_url,
+                    API_BASE
+                );
 
                 if (!["http:", "https:"].includes(downloadUrl.protocol)) {
-                    throw new Error("Invalid download URL received.");
+                    throw new Error("Invalid download link.");
                 }
 
-                showStatus(
-                    `✅ Conversion completed!<br><br>
-                    <a href="${downloadUrl.href}" target="_blank" rel="noopener noreferrer" download>
-                        ↓ Download ${selectedFormat.toUpperCase()} File
-                    </a>`
-                );
+                statusBox.style.display = "block";
+                statusBox.style.borderColor = "#8b5cf6";
+                statusBox.textContent = "✅ Media source validated. ";
+
+                const link = document.createElement("a");
+                link.href = downloadUrl.href;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.download = "";
+                link.textContent =
+                    "↓ Download " + selectedFormat.toUpperCase() + " File";
+
+                statusBox.appendChild(document.createElement("br"));
+                statusBox.appendChild(document.createElement("br"));
+                statusBox.appendChild(link);
 
             } catch (error) {
+
                 showStatus(
                     "❌ " + error.message +
-                    "<br><br>Please check your backend connection and try again.",
+                    " Please check your backend and try again.",
                     true
                 );
+
             } finally {
-                button.disabled = false;
-                button.textContent = "↓ Convert & Download";
+
+                downloadBtn.disabled = false;
+                downloadBtn.textContent = "↓ Convert & Download";
+
             }
         }
+
+        downloadBtn.addEventListener("click", startDownload);
+
     </script>
 
 </body>
 </html>
-
+```
