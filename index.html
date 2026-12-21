@@ -1,2 +1,493 @@
-# youtube-video-downloader
-it will download yt videos in mp3,mp4 format
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b14">
+    <title>VIDEODOWN - Media Downloader</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #080b14;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            height: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+            border-bottom: 1px solid #202536;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #8b5cf6;
+        }
+
+        .nav-tag {
+            color: #a1a1aa;
+            font-size: 13px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 85px 20px 35px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #21183b;
+            color: #c4a7ff;
+            padding: 9px 17px;
+            border-radius: 30px;
+            font-size: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #483078;
+        }
+
+        h1 {
+            font-size: clamp(35px, 6vw, 62px);
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1.15;
+        }
+
+        h1 span {
+            color: #a78bfa;
+        }
+
+        .subtitle {
+            color: #999eae;
+            margin: 20px auto;
+            max-width: 570px;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .main-card {
+            width: min(650px, 92%);
+            margin: 35px auto;
+            background: #111625;
+            border: 1px solid #252c40;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 70px #0005;
+        }
+
+        .label {
+            font-size: 13px;
+            color: #cbd0df;
+            margin-bottom: 12px;
+            display: block;
+            font-weight: 600;
+        }
+
+        .url-box {
+            width: 100%;
+            height: 55px;
+            background: #090e1a;
+            border: 1px solid #30394e;
+            border-radius: 10px;
+            padding: 0 16px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: .2s;
+        }
+
+        .url-box:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px #8b5cf622;
+        }
+
+        .format-title {
+            margin-top: 25px;
+            margin-bottom: 13px;
+            font-size: 13px;
+            color: #cbd0df;
+            font-weight: 600;
+        }
+
+        .formats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .format-option {
+            background: #0b1020;
+            border: 1px solid #30394e;
+            border-radius: 12px;
+            padding: 17px;
+            cursor: pointer;
+            transition: .2s;
+            text-align: left;
+            color: white;
+        }
+
+        .format-option:hover {
+            border-color: #8b5cf6;
+        }
+
+        .format-option.active {
+            background: #21183b;
+            border: 1px solid #9b7aff;
+        }
+
+        .format-option .icon {
+            font-size: 23px;
+            margin-bottom: 9px;
+        }
+
+        .format-option strong {
+            display: block;
+            font-size: 15px;
+        }
+
+        .format-option small {
+            display: block;
+            margin-top: 5px;
+            color: #969bad;
+            font-size: 11px;
+        }
+
+        .download-btn {
+            width: 100%;
+            height: 55px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(100deg, #7c3aed, #a855f7);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px #8b5cf655;
+        }
+
+        .download-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            display: none;
+            padding: 15px;
+            margin-top: 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+            background: #0b1020;
+            border: 1px solid #30394e;
+            color: #d1d5db;
+            overflow-wrap: anywhere;
+        }
+
+        .status a {
+            color: #c4a7ff;
+            font-weight: 700;
+        }
+
+        .features {
+            width: min(900px, 92%);
+            margin: 65px auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            background: #111625;
+            border: 1px solid #252c40;
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 27px;
+            margin-bottom: 13px;
+        }
+
+        .feature h3 {
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .feature p {
+            font-size: 12px;
+            color: #969bad;
+            line-height: 1.6;
+        }
+
+        .notice {
+            max-width: 650px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+            text-align: center;
+            color: #777f92;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            border-top: 1px solid #202536;
+            padding: 25px;
+            color: #777f92;
+            font-size: 12px;
+        }
+
+        @media(max-width: 650px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .hero {
+                padding-top: 60px;
+            }
+
+            .main-card {
+                padding: 22px;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+                margin-top: 40px;
+            }
+
+            .nav-tag {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">VIDEO<span>DOWN</span></div>
+        <div class="nav-tag">AUTHORIZED MEDIA DOWNLOADER</div>
+    </nav>
+
+    <section class="hero">
+        <div class="tag">✦ SIMPLE • FAST • EASY</div>
+
+        <h1>Download Your<br><span>Media Your Way.</span></h1>
+
+        <p class="subtitle">
+            Convert media you own or have permission to download.
+            Choose your preferred format and get started.
+        </p>
+    </section>
+
+    <main class="main-card">
+
+        <label class="label" for="mediaUrl">Paste your authorized media URL</label>
+
+        <input
+            type="url"
+            id="mediaUrl"
+            class="url-box"
+            placeholder="https://example.com/your-media.mp4"
+            autocomplete="url"
+        >
+
+        <div class="format-title">SELECT OUTPUT FORMAT</div>
+
+        <div class="formats">
+
+            <button type="button"
+                class="format-option active"
+                data-format="mp3"
+                onclick="selectFormat('mp3', this)">
+
+                <div class="icon">🎵</div>
+                <strong>MP3 Audio</strong>
+                <small>Audio only</small>
+            </button>
+
+            <button type="button"
+                class="format-option"
+                data-format="mp4"
+                onclick="selectFormat('mp4', this)">
+
+                <div class="icon">🎬</div>
+                <strong>MP4 Video</strong>
+                <small>Video format</small>
+            </button>
+
+        </div>
+
+        <button class="download-btn" id="downloadBtn" onclick="startDownload()">
+            ↓ Convert & Download
+        </button>
+
+        <div class="status" id="statusBox" role="status" aria-live="polite"></div>
+
+    </main>
+
+    <section class="features">
+
+        <div class="feature">
+            <div class="feature-icon">⚡</div>
+            <h3>Easy Conversion</h3>
+            <p>Simple process to convert supported media into your selected format.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🎧</div>
+            <h3>MP3 Audio</h3>
+            <p>Extract audio from media you own or are authorized to convert.</p>
+        </div>
+
+        <div class="feature">
+            <div class="feature-icon">🎥</div>
+            <h3>MP4 Video</h3>
+            <p>Download supported video files in MP4 format.</p>
+        </div>
+
+    </section>
+
+    <div class="notice">
+        <strong>Important:</strong> Only submit direct media URLs that you own
+        or have permission to download and convert. This service does not
+        extract or bypass download restrictions on YouTube or other platforms.
+    </div>
+
+    <footer>
+        © 2026 VIDEODOWN. All Rights Reserved.
+    </footer>
+
+    <script>
+        // Replace this with your deployed Render backend URL.
+        const API_BASE = "https://YOUR-RENDER-BACKEND.onrender.com";
+
+        let selectedFormat = "mp3";
+
+        function selectFormat(format, element) {
+            selectedFormat = format;
+
+            document.querySelectorAll(".format-option").forEach(option => {
+                option.classList.remove("active");
+            });
+
+            element.classList.add("active");
+        }
+
+        function showStatus(message, isError = false) {
+            const box = document.getElementById("statusBox");
+
+            box.style.display = "block";
+            box.style.borderColor = isError ? "#ef4444" : "#8b5cf6";
+            box.innerHTML = message;
+        }
+
+        async function startDownload() {
+            const url = document.getElementById("mediaUrl").value.trim();
+            const button = document.getElementById("downloadBtn");
+
+            if (!url) {
+                showStatus("Please paste a media URL first.", true);
+                return;
+            }
+
+            try {
+                const parsedUrl = new URL(url);
+
+                if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+                    throw new Error("Invalid URL protocol.");
+                }
+            } catch {
+                showStatus("Please enter a valid HTTP or HTTPS media URL.", true);
+                return;
+            }
+
+            if (API_BASE.includes("YOUR-RENDER-BACKEND")) {
+                showStatus(
+                    "Backend is not connected yet. Update the API_BASE URL with your deployed Render backend.",
+                    true
+                );
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "⏳ Processing...";
+            showStatus("Your media is being processed. Please wait...");
+
+            try {
+                const response = await fetch(`${API_BASE}/api/convert`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        url: url,
+                        format: selectedFormat
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Conversion failed.");
+                }
+
+                if (!data.download_url) {
+                    throw new Error("Backend did not return a download link.");
+                }
+
+                const downloadUrl = new URL(data.download_url, API_BASE);
+
+                if (!["http:", "https:"].includes(downloadUrl.protocol)) {
+                    throw new Error("Invalid download URL received.");
+                }
+
+                showStatus(
+                    `✅ Conversion completed!<br><br>
+                    <a href="${downloadUrl.href}" target="_blank" rel="noopener noreferrer" download>
+                        ↓ Download ${selectedFormat.toUpperCase()} File
+                    </a>`
+                );
+
+            } catch (error) {
+                showStatus(
+                    "❌ " + error.message +
+                    "<br><br>Please check your backend connection and try again.",
+                    true
+                );
+            } finally {
+                button.disabled = false;
+                button.textContent = "↓ Convert & Download";
+            }
+        }
+    </script>
+
+</body>
+</html>
+
